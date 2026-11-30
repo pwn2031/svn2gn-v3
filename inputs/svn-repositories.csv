@@ -1,0 +1,2 @@
+svn_repository_url,svn_layout,github_org,github_repo,default_branch,migrate_history,migrate_tags,migrate_branches
+https://svn.example.com/repo/project,stdlayout,your-github-org,project,main,true,true,true
