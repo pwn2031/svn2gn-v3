@@ -136,6 +136,7 @@ case "${1:-}" in
 
         run_phase "PHASE 1 — CONVERT SVN TO GIT"
         run_step "PHASE 1.1 — Convert SVN history to Git" "05_convert_svn_to_git.py"
+        run_step "PHASE 1.2 — Convert SVN branches to Git branches" "08_convert_svn_branches.py"
         run_step "PHASE 1.2 — Clean Git history and SVN metadata" "06_cleanup_git_history.py"
         run_step "PHASE 1.3 — Convert SVN tags to Git tags" "07_convert_svn_tags.py"
         run_step "PHASE 1.4 — Scan for sensitive data" "08_scan_sensitive_data.py"
