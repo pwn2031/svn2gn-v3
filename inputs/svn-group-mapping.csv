@@ -1,0 +1,3 @@
+svn_group,github_team_name,github_team_slug,repository_permission
+developers,Demo Project Developers,demo-project-developers,push
+release,Demo Project Release,demo-project-release,maintain

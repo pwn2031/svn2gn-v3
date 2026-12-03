@@ -86,9 +86,19 @@ case "${1:-}" in
         run_step "PHASE 1.3 — Convert SVN tags to Git tags" "07_convert_svn_tags.py"
         ;;
 
+    convert-branches)
+        run_phase "PHASE 1 — CONVERT SVN TO GIT"
+        run_step "PHASE 1.2 — Convert SVN branches to Git branches" "08_convert_svn_branches.py"
+        ;;
+
     scan-secrets)
         run_phase "PHASE 1 — CONVERT SVN TO GIT"
         run_step "PHASE 1.4 — Scan for sensitive data" "08_scan_sensitive_data.py"
+        ;;
+
+    map-groups)
+        run_phase "PHASE 1 — CONVERT SVN TO GIT"
+        run_step "PHASE 1.5 — Map SVN groups to GitHub teams" "12_map_svn_groups_to_github_teams.py"
         ;;
 
     push-github)
@@ -147,6 +157,9 @@ case "${1:-}" in
         run_phase "PHASE 3 — MIGRATE GIT CONTENT"
         run_step "PHASE 3.1 — Push Git history, branches, and tags to GitHub" "09_push_git_to_github.py"
 
+        run_phase "PHASE 1 — MAP SVN GROUPS"
+        run_step "PHASE 1.5 — Map SVN groups to GitHub teams" "12_map_svn_groups_to_github_teams.py"
+
         run_phase "PHASE 4 — GOVERNANCE AND AUTOMATION"
         run_step "PHASE 4.1 — Apply branch protection" "10_apply_branch_protection.py"
         run_step "PHASE 4.2 — Migrate permissions and deploy keys" "11_migrate_permissions_deploy_keys.py"
@@ -167,7 +180,9 @@ case "${1:-}" in
         echo "  ./run.sh convert-svn"
         echo "  ./run.sh cleanup-git"
         echo "  ./run.sh convert-tags"
+        echo "  ./run.sh convert-branches"
         echo "  ./run.sh scan-secrets"
+        echo "  ./run.sh map-groups"
         echo "  ./run.sh push-github"
         echo "  ./run.sh branch-protection"
         echo "  ./run.sh permissions"

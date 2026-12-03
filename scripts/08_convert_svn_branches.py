@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-"""PHASE 1.2: Convert SVN branch refs into local Git branches."""
+"""PHASE 1.2: Convert SVN branch remote refs into local Git branches."""
 
 import csv
 import json
@@ -19,6 +19,14 @@ RESULT_FIELDS = [
     "status",
     "error",
 ]
+
+EXCLUDED_REFS = {
+    "refs/remotes/origin/trunk",
+    "refs/remotes/svn/trunk",
+    "refs/remotes/origin/master",
+    "refs/remotes/origin/main",
+    "refs/remotes/origin/HEAD",
+}
 
 
 def get_svn_branch_refs(clone_path):
@@ -41,12 +49,31 @@ def get_svn_branch_refs(clone_path):
     branch_refs = []
 
     for ref in refs:
-        if "/branches/" not in ref:
+        if ref in EXCLUDED_REFS:
             continue
 
-        branch_name = ref.split("/branches/")[-1]
+        if ref.endswith("@"):
+            continue
 
-        if branch_name.endswith("@"):
+        if "/tags/" in ref:
+            continue
+
+        # Extract branch name from these common git-svn patterns:
+        # refs/remotes/origin/bugfix-login-validation
+        # refs/remotes/svn/bugfix-login-validation
+        # refs/remotes/origin/branches/bugfix-login-validation
+        if "/branches/" in ref:
+            branch_name = ref.split("/branches/")[-1]
+        else:
+            parts = ref.split("/")
+
+            # refs/remotes/origin/<branch>
+            if len(parts) >= 4:
+                branch_name = parts[3]
+            else:
+                continue
+
+        if branch_name in ("trunk", "master", "main", "HEAD"):
             continue
 
         branch_refs.append((ref, branch_name))
@@ -94,11 +121,11 @@ def main():
                         [
                             "git",
                             "branch",
+                            "--force",
                             branch_name,
                             svn_ref,
                         ],
                         cwd=clone_path,
-                        check=False,
                     )
 
                     status = "created"

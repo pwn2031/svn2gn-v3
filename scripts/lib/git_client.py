@@ -6,12 +6,13 @@ from pathlib import Path
 from .logging_utils import log
 
 
-def run_git_command(command, cwd=None, check=True):
+def run_git_command(command, cwd=None, check=True, env=None):
     result = subprocess.run(
         command,
         cwd=cwd,
         capture_output=True,
         text=True,
+        env=env,
     )
 
     if check and result.returncode != 0:
@@ -22,7 +23,6 @@ def run_git_command(command, cwd=None, check=True):
         )
 
     return result
-
 
 def git_repository_exists(path):
     return Path(path, ".git").exists()
