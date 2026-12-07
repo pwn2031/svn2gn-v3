@@ -116,3 +116,82 @@ Never commit:
 - Secret values
 - Cloned repositories
 - Migration reports containing sensitive values
+
+## Troubleshooting
+
+### `Missing required commands: git-svn`
+
+**Symptom**
+
+`./run.sh validate` fails with:
+
+```text
+RuntimeError: Missing required commands: git-svn
+```
+
+even though `git svn --version` works.
+
+**Cause**
+
+On Ubuntu/Debian, the `git-svn` package installs the executable in Git's
+private directory, `/usr/lib/git-core/`, which is not on the default `PATH`.
+`git svn` works because Git looks in that directory itself. The validator
+looks for a standalone `git-svn` executable on `PATH`, so it does not find it.
+
+**Fix**
+
+```bash
+sudo apt update
+sudo apt install -y git-svn
+ls -l /usr/lib/git-core/git-svn
+sudo ln -s /usr/lib/git-core/git-svn /usr/local/bin/git-svn
+```
+
+**Verify**
+
+```bash
+command -v git-svn      # expected: /usr/local/bin/git-svn
+git svn --version       # expected: git-svn version X.Y.Z (svn A.B.C)
+./run.sh validate
+```
+
+If `command -v` still prints nothing, run `hash -r` to clear Bash's command
+cache, then check `echo $PATH` for `/usr/local/bin`.
+
+### `SVN repositories file not found: .../svn2ghMigration/...`
+
+**Cause**
+
+`WORKSPACE_DIR` (or a variable derived from it) still points to an old path.
+It can come from `config.env` or from a stale exported shell variable.
+
+**Fix**
+
+```bash
+grep -rn "svn2ghMigration" . --exclude-dir=.venv --exclude-dir=.git
+unset WORKSPACE_DIR SVN_REPOSITORIES_FILE AUTHOR_MAPPING_FILE
+source ./config.env
+echo "$WORKSPACE_DIR"   # must be the real clone path
+```
+
+### `Missing required commands: gh`
+
+Install the GitHub CLI from the official apt repository
+(see <https://cli.github.com>), then check `gh --version`.
+Authenticate by exporting `GITHUB_TOKEN` and `GH_TOKEN`; no `gh auth login`
+is needed.
+
+### `svn: E000111: Can't connect to host 'localhost': Connection refused`
+
+**Cause**
+
+`svnserve` is not running. This happens when the demo-server script aborts
+after stopping the old server. Check with `ss -ltnp | grep 3690`.
+
+**Fix**
+
+Re-run the demo server script with `FORCE=1`, or start the server manually:
+
+```bash
+svnserve -d --listen-port 3690 -r ~/svn-demo
+```
