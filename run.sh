@@ -136,12 +136,18 @@ case "${1:-}" in
         run_step "PHASE 5.2 — Generate migration report" "15_generate_migration_report.py"
         ;;
 
+    extract-authz)
+        run_phase "PHASE 0 — PRE-MIGRATION"
+        run_step "PHASE 0.2a — Extract SVN authz file" "02a_extract_svn_authz.py"
+        ;;
+
     migrate-all)
         run_phase "SVN TO GITHUB MIGRATION"
 
         run_phase "PHASE 0 — PRE-MIGRATION"
         run_step "PHASE 0.1 — Validate configuration" "01_validate_config.py"
         run_step "PHASE 0.2 — Inventory SVN repositories" "02_inventory_svn.py"
+        run_step "PHASE 0.2a — Extract SVN authz file" "02a_extract_svn_authz.py"
         run_step "PHASE 0.3 — Generate migration plan" "03_generate_migration_plan.py"
 
         run_phase "PHASE 1 — CONVERT SVN TO GIT"
@@ -177,6 +183,7 @@ case "${1:-}" in
         echo "  ./run.sh inventory"
         echo "  ./run.sh plan"
         echo "  ./run.sh create-repos"
+        echo "  ./run.sh extract-authz"
         echo "  ./run.sh convert-svn"
         echo "  ./run.sh cleanup-git"
         echo "  ./run.sh convert-tags"
@@ -201,3 +208,5 @@ echo "Migration run finished"
 echo "Run ID: $RUN_ID"
 echo "Log file: $LOG_FILE"
 echo "============================================================"
+
+
