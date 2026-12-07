@@ -46,7 +46,7 @@ cd svn-to-github-migration-toolkit
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-
+# if pip missing -install it
 cp config.env.example config.env
 cp inputs/author-mapping.csv.example inputs/author-mapping.csv
 ```
@@ -64,9 +64,9 @@ Validate:
 ```bash
 ./run.sh validate
 ```
-
+> If migration repo name is changed, then change in config. 
 Run a dry-run migration:
-
+> if tools git-svn and gh is missing : install it too
 ```bash
 ./run.sh migrate-all
 ```
